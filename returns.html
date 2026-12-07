@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang='ar' dir='rtl'>
+<head>
+<meta charset='utf-8'/>
+<meta content='width=device-width, initial-scale=1' name='viewport'/>
+<title>الاستبدال والاسترجاع | ستاك ويز</title>
+<meta content='سياسة الاستبدال والاسترجاع في متجر ستاك ويز: 14 يوم استرجاع، و30 يوم للعيوب.' name='description'/>
+<meta content='الاستبدال والاسترجاع | ستاك ويز' property='og:title'/>
+<meta content='سياسة الاستبدال والاسترجاع في متجر ستاك ويز: 14 يوم استرجاع، و30 يوم للعيوب.' property='og:description'/>
+<link href='https://fonts.googleapis.com' rel='preconnect'/>
+<link crossorigin='anonymous' href='https://fonts.gstatic.com' rel='preconnect'/>
+<link href='https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap' rel='stylesheet'/>
+<style>
+:root{--red:#B42318;--acc:#FF0000;--ink:#191614;--mut:#6F675F;--cream:#FBF7F1;--line:#E8DFD2;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 14px}
+.top{position:sticky;top:0;z-index:20;background:rgba(251,247,241,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;height:58px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;letter-spacing:.2px}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
+.mark b{color:var(--acc)}
+.search{flex:1;min-width:0}
+.search input{width:100%;height:38px;border:1px solid var(--line);border-radius:999px;background:#fff;padding:0 14px;font:inherit;font-size:14px;color:var(--ink)}
+.search input:focus{outline:none;border-color:var(--red)}
+.hero{padding:22px 0 6px;text-align:center}
+.hero .arch{width:74px;height:92px;margin:0 auto 12px;border-radius:999px 999px 8px 8px;background:var(--red);display:flex;align-items:flex-end;justify-content:center;color:#fff;font-weight:800;font-size:26px;padding-bottom:8px}
+.hero h1{margin:0 0 6px;font-size:25px;font-weight:800;letter-spacing:-.2px}
+.hero p{margin:0;color:var(--mut);font-size:14px}
+.facts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.fact{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;color:#4A443E}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:#3F3A34;border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.count{color:var(--mut);font-size:12.5px;padding:10px 0 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 0 28px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(min-width:960px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.shot{position:relative;padding-top:100%;background:#F4EFE7;border-radius:999px 999px 0 0;overflow:hidden}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .body{padding:9px 10px 11px;display:flex;flex-direction:column;gap:7px;flex:1}
+.name{font-size:12.5px;font-weight:500;line-height:1.45;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+.price{font-weight:800;font-size:16px;color:var(--red);margin:0}
+.price span{font-size:11.5px;font-weight:500;color:var(--mut)}
+.buy{margin-top:auto;display:block;text-align:center;background:var(--red);color:#fff;border-radius:10px;padding:9px 6px;font-size:12.5px;font-weight:700}
+.buy:active{background:#8E1B13}
+.empty{padding:40px 0;text-align:center;color:var(--mut)}
+.foot{border-top:1px solid var(--line);background:#fff;padding:22px 0 30px;text-align:center}
+.foot .f1{font-weight:800;font-size:16px;margin:0 0 4px}
+.foot p{margin:0;color:var(--mut);font-size:12.5px}
+.toTop{position:fixed;inset-inline-start:14px;bottom:16px;width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;border:0;font-size:16px;display:none;z-index:30}
+.toTop.show{display:block}
+.pgb{padding:24px 14px 44px;max-width:760px}
+.pgt{font-size:23px;font-weight:800;margin:0 0 16px;color:var(--ink)}
+.pgtx{font-size:15.5px;line-height:1.95;color:#2A2622}
+.pgtx p{margin:0 0 14px}
+.foot .fl{margin:8px 0 0}
+.foot .fl a{color:var(--red);font-weight:700;font-size:13px;text-decoration:underline}
+@media(min-width:640px){.pgtx{font-size:16.5px}}
+
+</style>
+</head>
+<body>
+<header class='top'>
+<div class='wrap'>
+<a class='brand' href='index.html'><span class='mark'>S<b>W</b></span><span>ستاك ويز</span></a>
+</div>
+</header>
+<article class='wrap pgb'>
+<h1 class='pgt'>الاستبدال والاسترجاع</h1>
+<div class='pgtx'>
+<p>تقدر ترجع أو تستبدل أي منتج خلال 14 يوم من يوم الاستلام&#1548; من غير ما تقول السبب.</p>
+<p>لو المنتج فيه عيب أو مش مطابق للوصف&#1548; عندك 30 يوم من الاستلام&#1548; والإرجاع والاستبدال على حسابنا&#1548; وبيرجعلك كل اللي دفعته.</p>
+<p>مش بنقبل الإرجاع من غير سبب في: المنتجات سريعة التلف&#1548; والمنتجات المفتوحة اللي مش ينفع تتباع تاني زي مستحضرات العناية الشخصية والتجميل بعد فتحها&#1548; والمنتجات المصنوعة بمواصفات طلبتها&#1548; والكتب والبرامج&#1548; والحلي والمجوهرات&#1548; والملابس الداخلية وفساتين الفرح لو الغلاف اتشال. والعيب مستثنى من ده كله: أي منتج فيه عيب بنستقبله حتى لو مفتوح.</p>
+<p>تغيير رأي: بنرجعلك سعر المنتج&#1548; والـ95 جنيه شحن مش بيرجعوا&#1548; ومصاريف إرجاع الشحنة على العميل.</p>
+<p>عيب أو منتج غلط: مصاريف الإرجاع علينا&#1548; وبنرجعلك سعر المنتج والشحن.</p>
+<p>الفاتورة مش شرط. رقم الطلب أو رقم الموبايل اللي طلبت بيه يكفي&#1548; والفاتورة بتسر&#1617;ع الموضوع لو معاك.</p>
+<p>لو الشحنة وصلت مكسورة أو مش طلبك&#1548; ارفضها من المندوب أو كلمنا في نفس اليوم.</p>
+<p>عشان تطلب: كلمنا على واتساب أو على رقم المتجر&#1548; وابعت رقم الطلب واسم المنتج وصورة لو فيه عيب&#1548; وبنرتب معاك استلام الشحنة.</p>
+<p>بنرد الفلوس بنفس طريقة الدفع بعد ما الشحنة توصلنا ونتأكد من حالتها. لو دفعت عند الاستلام&#1548; بنحو&#1617;ل على نفس رقم الموبايل.</p>
+<p>لو حصل خلاف&#1548; جهاز حماية المستهلك على 19588.</p>
+</div>
+</article>
+<footer class='foot'><div class='wrap'>
+<p class='f1'>ستاك ويز</p>
+<p>الدفع عند الاستلام &#183; الشحن لكل محافظات مصر</p>
+<p class='fl'><a href='returns.html'>الاستبدال والاسترجاع</a></p>
+</div></footer>
+</body>
+</html>

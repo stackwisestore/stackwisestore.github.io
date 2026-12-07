@@ -1,0 +1,28 @@
+name: Refresh catalogue
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild the shop from the live catalogue
+        run: python3 build_site.py
+      - name: Commit if the catalogue changed
+        run: |
+          git config user.name "stackwise-catalogue-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add index.html returns.html
+          if git diff --cached --quiet; then
+            echo "no catalogue change"
+          else
+            git commit -m "Refresh catalogue from the live shop"
+            git push
+          fi
