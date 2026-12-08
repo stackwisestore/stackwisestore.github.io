@@ -2,7 +2,7 @@
 
 The Stackwise shop as a plain static site, published with GitHub Pages.
 
-Live: https://stackwise-eg.github.io/stackwisestore/
+Live: https://stackwisestore.github.io/
 
 ## How the catalogue stays current
 
