@@ -71,13 +71,13 @@ def sync_images(products):
     The blog keeps whatever photo a listing had when the blog copy was written,
     so a photo changed in the Dukan admin would never reach the shop. The Dukan
     API is the live source for those photos, so the card follows it. A product
-    the API does not return keeps the photo it already had.
+    the API does not return keeps the photo it already had, and if the API
+    cannot be read at all the build carries on with the blog photos.
     """
-    url = API
     data = None
     last = None
     for i in range(3):
-        req = urllib.request.Request(url, headers={
+        req = urllib.request.Request(API, headers={
             "User-Agent": UA,
             "Accept": "application/json",
             "Origin": SHOP,
@@ -87,20 +87,25 @@ def sync_images(products):
             with urllib.request.urlopen(req, timeout=30) as r:
                 data = json.loads(r.read().decode("utf-8"))
             break
-        except (urllib.error.HTTPError, urllib.error.URLError, ValueError) as e:
+        except Exception as e:  # noqa: BLE001 - any failure falls back to the blog photos
             last = e
             time.sleep(3 * (2 ** i))
-    if data is None:
-        print(f"warning: could not read the Dukan catalogue, keeping the blog photos: {last}")
+    if not isinstance(data, list):
+        print(f"warning: Dukan catalogue unreadable ({last or type(data).__name__}), keeping the blog photos")
         return products
     live = {}
     for d in data:
+        if not isinstance(d, dict):
+            continue
         slug = (d.get("slug") or "").strip()
         photos = d.get("images") or []
-        if slug and photos:
-            photo = photos[0].get("original") or photos[0].get("medium")
-            if photo:
-                live[slug] = photo
+        if not slug or not isinstance(photos, list) or not photos:
+            continue
+        photo = photos[0]
+        if isinstance(photo, dict):
+            photo = photo.get("original") or photo.get("medium")
+        if isinstance(photo, str) and photo:
+            live[slug] = photo
     changed = 0
     for p in products:
         slug = (p.get("h") or "").rstrip("/").rsplit("/", 1)[-1]
@@ -108,7 +113,7 @@ def sync_images(products):
         if photo and photo != p.get("i"):
             p["i"] = photo
             changed += 1
-    print(f"photos refreshed from Dukan: {changed}")
+    print(f"photos refreshed from Dukan: {changed} (catalogue {len(data)} listings, {len(live)} with a photo)")
     return products
 
 
