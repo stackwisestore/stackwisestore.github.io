@@ -10,6 +10,8 @@ commit and push. No dependencies beyond the Python standard library.
 """
 import json
 import re
+import time
+import urllib.error
 import urllib.request
 
 BLOG = "https://stackwisestore.blogspot.com/"
@@ -18,10 +20,30 @@ OUT_INDEX = "index.html"
 OUT_RETURNS = "returns.html"
 
 
-def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "stackwise-site-builder/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read().decode("utf-8")
+UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+
+
+def get(url, attempts=5):
+    """Fetch a page, retrying on throttling (Blogger answers 429 to some hosts)."""
+    last = None
+    for i in range(attempts):
+        req = urllib.request.Request(url, headers={
+            "User-Agent": UA,
+            "Accept": "text/html,application/xhtml+xml",
+            "Accept-Language": "ar,en;q=0.8",
+        })
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read().decode("utf-8")
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code not in (429, 500, 502, 503, 504):
+                raise
+        except urllib.error.URLError as e:
+            last = e
+        time.sleep(5 * (2 ** i))
+    raise SystemExit(f"could not fetch {url} after {attempts} tries: {last}")
 
 
 def styles(html):
