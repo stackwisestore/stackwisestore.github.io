@@ -17,6 +17,7 @@ import urllib.request
 
 BLOG = "https://stackwisestore.blogspot.com/"
 RETURNS = "https://stackwisestore.blogspot.com/p/blog-page.html"
+EXTRA = "extra_products.json"
 GALLERY = "approved_gallery.json"
 OUT_INDEX = "index.html"
 OUT_RETURNS = "returns.html"
@@ -42,6 +43,24 @@ def dedupe(products):
         seen.add(key)
         out.append(p)
     return out
+
+
+def add_extras(products):
+    """Add listings that are live on Dukan but missing from the blog catalogue.
+
+    The blog is the catalogue's source of truth, so anything here is a listing
+    the blog has not picked up yet. Keyed by Dukan product id, so the moment the
+    blog carries the same product it is not listed twice.
+    """
+    if not os.path.exists(EXTRA):
+        return products
+    with open(EXTRA, encoding="utf-8") as f:
+        extra = json.load(f)
+    have = {p["h"].rstrip("/").rsplit("/", 1)[-1] for p in products}
+    added = [e for e in extra if e["h"].rstrip("/").rsplit("/", 1)[-1] not in have]
+    if added:
+        products = products + added
+    return products
 
 
 def photo_id(url):
@@ -191,6 +210,7 @@ def main():
             if rule.strip() and rule.split("{")[0].strip() not in css:
                 css += "\n" + rule + "}"
     body, footer, products, js, topbtn = shop_parts(home)
+    products = add_extras(products)
     gallery_cards = add_galleries(products)
     js = patch_js(js)
     body = body.replace("href='/'", "href='index.html'")
