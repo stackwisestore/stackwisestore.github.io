@@ -9,6 +9,7 @@ commit and push. No dependencies beyond the Python standard library.
     python3 build_site.py            # writes index.html + returns.html here
 """
 import json
+import os
 import re
 import time
 import urllib.error
@@ -16,6 +17,7 @@ import urllib.request
 
 BLOG = "https://stackwisestore.blogspot.com/"
 RETURNS = "https://stackwisestore.blogspot.com/p/blog-page.html"
+GALLERY = "approved_gallery.json"
 OUT_INDEX = "index.html"
 OUT_RETURNS = "returns.html"
 
@@ -40,6 +42,67 @@ def dedupe(products):
         seen.add(key)
         out.append(p)
     return out
+
+
+def photo_id(url):
+    """Photo id of a media.taager.com image url (its filename without suffix)."""
+    return url.rstrip("/").rsplit("/", 1)[-1].rsplit(".", 1)[0]
+
+
+def add_galleries(products):
+    """Attach up to 3 reviewed photos per card.
+
+    approved_gallery.json holds the only photos a gallery may show: each one was
+    checked by eye against the shop's content rule (no uncovered female hair,
+    including at the edges and in reflections). A photo that is not in that list
+    is never added, and a rejected photo never appears, so a refresh can never
+    put an unvetted image on the site.
+    """
+    if not os.path.exists(GALLERY):
+        raise SystemExit(f"missing {GALLERY}; galleries are built from reviewed photos only")
+    with open(GALLERY, encoding="utf-8") as f:
+        data = json.load(f)
+    cleared = data.get("products", {})
+    rejected = set(data.get("rejected", []))
+    added = 0
+    for p in products:
+        pid = p["h"].rstrip("/").rsplit("/", 1)[-1]
+        photos = cleared.get(pid) or []
+        main = p["i"]
+        if photo_id(main) in rejected and photos:
+            main = photos[0]
+            p["i"] = main
+        extra = [u for u in photos if u != main][:2]
+        if extra:
+            p["g"] = [main] + extra
+            added += 1
+    return added
+
+
+def patch_js(js):
+    """Teach the shop's card renderer to draw the photo thumb strip."""
+    old_inner = """   a.innerHTML='<div class="shot"><img loading="lazy" decoding="async" alt="" src="'+p.i+'"></div>'+"""
+    new_inner = """   a.innerHTML='<div class="shot"><img loading="lazy" decoding="async" alt="" src="'+p.i+'"></div>'+
+     (p.g&&p.g.length>1?'<div class="thumbs">'+p.g.map(function(u,k){return '<img loading="lazy" decoding="async" alt="" data-u="'+u+'" src="'+u+'"'+(k?'':' class="on"')+'>';}).join('')+'</div>':'')+"""
+    if old_inner not in js:
+        raise SystemExit("card markup pattern not found in the shop js; refusing to build a half-gallery")
+    js = js.replace(old_inner, new_inner)
+    old_name = """   a.querySelector('.name').textContent=p.n;"""
+    new_name = """   a.querySelector('.name').textContent=p.n;
+   if(p.g&&p.g.length>1){
+     var shot=a.querySelector('.shot img'), th=a.querySelectorAll('.thumbs img');
+     Array.prototype.forEach.call(th,function(t){
+       t.addEventListener('click',function(e){
+         e.preventDefault(); e.stopPropagation();
+         shot.src=t.getAttribute('data-u');
+         Array.prototype.forEach.call(th,function(o){o.classList.remove('on');});
+         t.classList.add('on');
+       });
+     });
+   }"""
+    if old_name not in js:
+        raise SystemExit("card name pattern not found in the shop js; refusing to build a half-gallery")
+    return js.replace(old_name, new_name)
 
 
 def get(url, attempts=5):
@@ -128,7 +191,14 @@ def main():
             if rule.strip() and rule.split("{")[0].strip() not in css:
                 css += "\n" + rule + "}"
     body, footer, products, js, topbtn = shop_parts(home)
+    gallery_cards = add_galleries(products)
+    js = patch_js(js)
     body = body.replace("href='/'", "href='index.html'")
+
+    css += ("\n.thumbs{display:flex;gap:5px;padding:7px 9px 0}"
+            "\n.thumbs img{width:38px;height:38px;object-fit:cover;border-radius:7px;border:1px solid var(--line);cursor:pointer;opacity:.75}"
+            "\n.thumbs img.on{opacity:1;border-color:var(--red)}"
+            "\n.thumbs img:hover{opacity:1}")
 
     title = "ستاك ويز | أدوات منزلية ومطبخ وإلكترونيات"
     desc = "متجر ستاك ويز: أدوات منزلية، مطبخ، إلكترونيات، عناية وألعاب. الدفع عند الاستلام."
@@ -150,6 +220,7 @@ def main():
         f.write(index)
     with open(OUT_RETURNS, "w", encoding="utf-8") as f:
         f.write(page)
+    print(f"galleries on {gallery_cards} cards")
     print(f"index.html {len(index):,} bytes, {len(products)} products; returns.html {len(page):,} bytes")
 
 
