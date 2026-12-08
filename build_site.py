@@ -197,10 +197,12 @@ def main():
 
     # thumb strip floats over the bottom of the photo so every card keeps the
     # same height and the grid rows stay level
-    css += ("\n.shot{position:relative}"
-            "\n.thumbs{position:absolute;inset-inline-start:7px;bottom:7px;display:flex;gap:5px;z-index:2}"
-            "\n.thumbs img{width:34px;height:34px;object-fit:cover;border-radius:7px;"
-            "border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer;opacity:.85}"
+    # the thumb strip sits in normal flow under the photo: nothing overflows the
+    # card, and because the grid stretches every card in a row to the tallest
+    # one, the price and button still line up across the row
+    css += ("\n.thumbs{display:flex;gap:6px;padding:8px 9px 0;flex-wrap:nowrap}"
+            "\n.thumbs img{width:44px;height:44px;object-fit:cover;border-radius:8px;"
+            "border:1px solid var(--line);cursor:pointer;opacity:.8;background:var(--cream)}"
             "\n.thumbs img.on{opacity:1;border-color:var(--red)}"
             "\n.thumbs img:hover{opacity:1}")
 
