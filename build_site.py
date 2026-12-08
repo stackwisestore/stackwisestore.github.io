@@ -19,6 +19,8 @@ BLOG = "https://stackwisestore.blogspot.com/"
 RETURNS = "https://stackwisestore.blogspot.com/p/blog-page.html"
 EXTRA = "extra_products.json"
 GALLERY = "approved_gallery.json"
+SHOP = "https://stackwise.dukan.shop"
+API = "https://api.dukan.shop/api/products?page=1&limit=500"
 OUT_INDEX = "index.html"
 OUT_RETURNS = "returns.html"
 
@@ -60,6 +62,53 @@ def add_extras(products):
     added = [e for e in extra if e["h"].rstrip("/").rsplit("/", 1)[-1] not in have]
     if added:
         products = products + added
+    return products
+
+
+def sync_images(products):
+    """Take every card's main photo from the live Dukan catalogue.
+
+    The blog keeps whatever photo a listing had when the blog copy was written,
+    so a photo changed in the Dukan admin would never reach the shop. The Dukan
+    API is the live source for those photos, so the card follows it. A product
+    the API does not return keeps the photo it already had.
+    """
+    url = API
+    data = None
+    last = None
+    for i in range(3):
+        req = urllib.request.Request(url, headers={
+            "User-Agent": UA,
+            "Accept": "application/json",
+            "Origin": SHOP,
+            "Referer": SHOP + "/",
+        })
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            break
+        except (urllib.error.HTTPError, urllib.error.URLError, ValueError) as e:
+            last = e
+            time.sleep(3 * (2 ** i))
+    if data is None:
+        print(f"warning: could not read the Dukan catalogue, keeping the blog photos: {last}")
+        return products
+    live = {}
+    for d in data:
+        slug = (d.get("slug") or "").strip()
+        photos = d.get("images") or []
+        if slug and photos:
+            photo = photos[0].get("original") or photos[0].get("medium")
+            if photo:
+                live[slug] = photo
+    changed = 0
+    for p in products:
+        slug = (p.get("h") or "").rstrip("/").rsplit("/", 1)[-1]
+        photo = live.get(slug)
+        if photo and photo != p.get("i"):
+            p["i"] = photo
+            changed += 1
+    print(f"photos refreshed from Dukan: {changed}")
     return products
 
 
@@ -211,6 +260,7 @@ def main():
                 css += "\n" + rule + "}"
     body, footer, products, js, topbtn = shop_parts(home)
     products = add_extras(products)
+    products = sync_images(products)
     gallery_cards = add_galleries(products)
     js = patch_js(js)
     body = body.replace("href='/'", "href='index.html'")
