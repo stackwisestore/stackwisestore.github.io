@@ -227,7 +227,10 @@ def main():
             "\n.thumbs img:hover{opacity:1}"
             # price and button sit at the bottom of every card, so a card with a
             # thumb strip and one without still line up across the row
-            "\n.card .price{margin-top:auto}")
+            "\n.card .price{margin-top:auto}"
+            # the buy button no longer takes an auto margin, so the gap above the
+            # price absorbs the slack instead of splitting it between the two
+            "\n.card .buy{margin-top:0}")
 
     title = "ستاك ويز | أدوات منزلية ومطبخ وإلكترونيات"
     desc = "متجر ستاك ويز: أدوات منزلية، مطبخ، إلكترونيات، عناية وألعاب. الدفع عند الاستلام."
