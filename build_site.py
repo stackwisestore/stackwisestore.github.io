@@ -19,8 +19,7 @@ BLOG = "https://stackwisestore.blogspot.com/"
 RETURNS = "https://stackwisestore.blogspot.com/p/blog-page.html"
 EXTRA = "extra_products.json"
 GALLERY = "approved_gallery.json"
-SHOP = "https://stackwise.dukan.shop"
-API = "https://api.dukan.shop/api/products?page=1&limit=500"
+PHOTOS = "photos.json"
 OUT_INDEX = "index.html"
 OUT_RETURNS = "returns.html"
 
@@ -66,54 +65,32 @@ def add_extras(products):
 
 
 def sync_images(products):
-    """Take every card's main photo from the live Dukan catalogue.
+    """Take every card's main photo from photos.json.
 
     The blog keeps whatever photo a listing had when the blog copy was written,
-    so a photo changed in the Dukan admin would never reach the shop. The Dukan
-    API is the live source for those photos, so the card follows it. A product
-    the API does not return keeps the photo it already had, and if the API
-    cannot be read at all the build carries on with the blog photos.
+    so a photo changed in the Dukan admin would never reach the shop. photos.json
+    holds the photo each product shows right now, read from the live catalogue;
+    regenerate it whenever a product photo changes. A product missing from the
+    file keeps the photo it already had, and if the file is missing the build
+    carries on with the blog photos.
     """
-    data = None
-    last = None
-    for i in range(3):
-        req = urllib.request.Request(API, headers={
-            "User-Agent": UA,
-            "Accept": "application/json",
-            "Origin": SHOP,
-            "Referer": SHOP + "/",
-        })
-        try:
-            with urllib.request.urlopen(req, timeout=30) as r:
-                data = json.loads(r.read().decode("utf-8"))
-            break
-        except Exception as e:  # noqa: BLE001 - any failure falls back to the blog photos
-            last = e
-            time.sleep(3 * (2 ** i))
-    if not isinstance(data, list):
-        print(f"warning: Dukan catalogue unreadable ({last or type(data).__name__}), keeping the blog photos")
+    if not os.path.exists(PHOTOS):
+        print(f"warning: no {PHOTOS}, keeping the blog photos")
         return products
-    live = {}
-    for d in data:
-        if not isinstance(d, dict):
-            continue
-        slug = (d.get("slug") or "").strip()
-        photos = d.get("images") or []
-        if not slug or not isinstance(photos, list) or not photos:
-            continue
-        photo = photos[0]
-        if isinstance(photo, dict):
-            photo = photo.get("original") or photo.get("medium")
-        if isinstance(photo, str) and photo:
-            live[slug] = photo
+    with open(PHOTOS, encoding="utf-8") as f:
+        data = json.load(f)
+    live = data.get("photos") or {}
+    if not isinstance(live, dict):
+        print(f"warning: {PHOTOS} has no photos map, keeping the blog photos")
+        return products
     changed = 0
     for p in products:
         slug = (p.get("h") or "").rstrip("/").rsplit("/", 1)[-1]
         photo = live.get(slug)
-        if photo and photo != p.get("i"):
+        if isinstance(photo, str) and photo and photo != p.get("i"):
             p["i"] = photo
             changed += 1
-    print(f"photos refreshed from Dukan: {changed} (catalogue {len(data)} listings, {len(live)} with a photo)")
+    print(f"photos from {PHOTOS}: {changed} of {len(products)} cards")
     return products
 
 
