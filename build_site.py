@@ -195,8 +195,12 @@ def main():
     js = patch_js(js)
     body = body.replace("href='/'", "href='index.html'")
 
-    css += ("\n.thumbs{display:flex;gap:5px;padding:7px 9px 0}"
-            "\n.thumbs img{width:38px;height:38px;object-fit:cover;border-radius:7px;border:1px solid var(--line);cursor:pointer;opacity:.75}"
+    # thumb strip floats over the bottom of the photo so every card keeps the
+    # same height and the grid rows stay level
+    css += ("\n.shot{position:relative}"
+            "\n.thumbs{position:absolute;inset-inline-start:7px;bottom:7px;display:flex;gap:5px;z-index:2}"
+            "\n.thumbs img{width:34px;height:34px;object-fit:cover;border-radius:7px;"
+            "border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer;opacity:.85}"
             "\n.thumbs img.on{opacity:1;border-color:var(--red)}"
             "\n.thumbs img:hover{opacity:1}")
 
