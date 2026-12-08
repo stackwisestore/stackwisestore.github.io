@@ -24,6 +24,24 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
 
 
+def dedupe(products):
+    """Drop duplicate listings: same name, same price, same image is one product.
+
+    The supplier lists some products twice or three times on Dukan with different
+    product ids but an identical name, price and photo set. Those show up as
+    repeated cards, so keep the first and drop the rest.
+    """
+    seen = set()
+    out = []
+    for p in products:
+        key = (" ".join(p["n"].split()), p.get("p"), p.get("i"))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(p)
+    return out
+
+
 def get(url, attempts=5):
     """Fetch a page, retrying on throttling (Blogger answers 429 to some hosts)."""
     last = None
@@ -73,6 +91,7 @@ def shop_parts(html):
     j = html.find(">", i) + 1
     k = html.find("</script>", j)
     products = json.loads(html[j:k])
+    products = dedupe(products)
 
     js_start = html.find("<script>", k)
     js_end = html.find("</script>", js_start) + len("</script>")
