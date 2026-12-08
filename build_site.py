@@ -224,7 +224,10 @@ def main():
             "\n.thumbs img{width:44px;height:44px;object-fit:cover;border-radius:8px;"
             "border:1px solid var(--line);cursor:pointer;opacity:.8;background:var(--cream)}"
             "\n.thumbs img.on{opacity:1;border-color:var(--red)}"
-            "\n.thumbs img:hover{opacity:1}")
+            "\n.thumbs img:hover{opacity:1}"
+            # price and button sit at the bottom of every card, so a card with a
+            # thumb strip and one without still line up across the row
+            "\n.card .price{margin-top:auto}")
 
     title = "ستاك ويز | أدوات منزلية ومطبخ وإلكترونيات"
     desc = "متجر ستاك ويز: أدوات منزلية، مطبخ، إلكترونيات، عناية وألعاب. الدفع عند الاستلام."
